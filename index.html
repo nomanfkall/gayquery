@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🤔 Gay查询器</title>
+    <style>
+        /* ===== 全局重置 & 字体 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f5e6ff 0%, #e0c3fc 50%, #c084fc 100%);
+            padding: 20px;
+        }
+
+        /* ===== 主卡片 ===== */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 40px;
+            padding: 40px 44px 36px;
+            max-width: 680px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(120, 70, 200, 0.25),
+                0 8px 24px rgba(120, 70, 200, 0.10);
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 32px 72px rgba(120, 70, 200, 0.30);
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .header .icon {
+            font-size: 44px;
+            line-height: 1;
+            filter: drop-shadow(0 4px 8px rgba(180, 80, 220, 0.25));
+        }
+
+        .header .title-group h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .header .title-group .subtitle {
+            font-size: 14px;
+            color: #7c6a8a;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            margin-top: 2px;
+        }
+
+        /* ===== 查询区域 ===== */
+        .search-section {
+            margin-bottom: 24px;
+        }
+
+        .search-section label {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: #3d2a4a;
+            margin-bottom: 8px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 160px;
+            padding: 14px 20px;
+            border: 2px solid #e8dff0;
+            border-radius: 60px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.7);
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+            color: #2d1a3a;
+            font-weight: 500;
+        }
+
+        .search-box input::placeholder {
+            color: #b0a0be;
+            font-weight: 400;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.18);
+            background: #ffffff;
+        }
+
+        .search-box button {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            border: none;
+            border-radius: 60px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.25s;
+            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.30);
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .search-box button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 28px rgba(124, 58, 237, 0.40);
+        }
+
+        .search-box button:active {
+            transform: scale(0.96);
+        }
+
+        /* ===== 快捷示例 ===== */
+        .quick-examples {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .quick-examples span {
+            font-size: 13px;
+            color: #7c6a8a;
+            font-weight: 500;
+            margin-right: 4px;
+        }
+
+        .quick-examples .chip {
+            display: inline-block;
+            padding: 4px 14px;
+            background: rgba(168, 85, 247, 0.12);
+            color: #6d3a9e;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            border: 1px solid rgba(168, 85, 247, 0.15);
+        }
+
+        .quick-examples .chip:hover {
+            background: rgba(168, 85, 247, 0.22);
+            transform: translateY(-1px);
+        }
+
+        /* ===== 结果区域 ===== */
+        .result-section {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 28px;
+            padding: 20px 24px;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: background 0.3s;
+        }
+
+        .result-section .result-placeholder {
+            color: #b0a0be;
+            font-size: 15px;
+            font-weight: 500;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        .result-section .result-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            animation: fadeSlide 0.35s ease;
+        }
+
+        .result-section .result-item .result-icon {
+            font-size: 40px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .result-section .result-item .result-text {
+            flex: 1;
+        }
+
+        .result-section .result-item .result-text .query-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d1a3a;
+        }
+
+        .result-section .result-item .result-text .query-name .abbr {
+            color: #7c3aed;
+        }
+
+        .result-section .result-item .result-text .query-answer {
+            font-size: 22px;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .result-section .result-item .result-text .query-answer.yes {
+            color: #16a34a;
+        }
+
+        .result-section .result-item .result-text .query-answer.no {
+            color: #dc2626;
+        }
+
+        .result-section .result-item .result-text .query-answer.unknown {
+            color: #f59e0b;
+        }
+
+        /* ===== 底部：收录名单 & 统计 ===== */
+        .footer {
+            border-top: 2px dashed rgba(168, 85, 247, 0.18);
+            padding-top: 22px;
+            margin-top: 4px;
+        }
+
+        .footer .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .footer .stats .count {
+            font-size: 15px;
+            font-weight: 600;
+            color: #3d2a4a;
+            background: rgba(168, 85, 247, 0.10);
+            padding: 6px 18px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer .stats .count span {
+            color: #7c3aed;
+            font-size: 18px;
+        }
+
+        .footer .stats .hint {
+            font-size: 13px;
+            color: #8f7a9e;
+            font-weight: 500;
+        }
+
+        /* ===== 收录列表 ===== */
+        .list-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+            gap: 8px;
+        }
+
+        .list-grid .list-item {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: background 0.2s, transform 0.15s;
+            cursor: default;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .list-grid .list-item .abbr {
+            color: #2d1a3a;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .list-grid .list-item .status {
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 0 10px;
+            line-height: 20px;
+        }
+
+        .list-grid .list-item .status.yes {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .list-grid .list-item .status.no {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .list-grid .list-item:hover {
+            background: rgba(255, 255, 255, 0.85);
+            transform: translateY(-2px);
+        }
+
+        /* ===== 动画 ===== */
+        @keyframes fadeSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 520px) {
+            .card {
+                padding: 28px 18px 24px;
+                border-radius: 28px;
+            }
+
+            .header .icon {
+                font-size: 34px;
+            }
+
+            .header .title-group h1 {
+                font-size: 22px;
+            }
+
+            .search-box input {
+                min-width: 120px;
+                padding: 12px 16px;
+                font-size: 15px;
+            }
+
+            .search-box button {
+                padding: 12px 22px;
+                font-size: 15px;
+                flex: 1;
+                min-width: 80px;
+            }
+
+            .result-section {
+                padding: 16px 18px;
+                min-height: 72px;
+            }
+
+            .result-section .result-item .result-icon {
+                font-size: 32px;
+            }
+
+            .result-section .result-item .result-text .query-answer {
+                font-size: 19px;
+            }
+
+            .list-grid {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+                gap: 6px;
+            }
+
+            .list-grid .list-item {
+                padding: 6px 2px;
+                font-size: 12px;
+            }
+
+            .list-grid .list-item .abbr {
+                font-size: 13px;
+            }
+
+            .footer .stats {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            .search-box button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- ===== 头部 ===== -->
+        <div class="header">
+            <span class="icon">🌈</span>
+            <div class="title-group">
+                <h1>Gay 查询器</h1>
+                <div class="subtitle">⚡ 输入人名缩写 · 秒出答案</div>
+            </div>
+        </div>
+
+        <!-- ===== 查询区域 ===== -->
+        <div class="search-section">
+            <label for="searchInput">🔍 输入人名缩写</label>
+            <div class="search-box">
+                <input
+                type="text"
+                id="searchInput"
+                placeholder="例如：csm"
+                autocomplete="off"
+                spellcheck="false"
+                />
+                <button id="searchBtn">查询</button>
+            </div>
+            <div class="quick-examples">
+                <span>💡 快捷试试：</span>
+                <span class="chip" data-abbr="ty">ty</span>
+                <span class="chip" data-abbr="js">js</span>
+                <span class="chip" data-abbr="zzh">zzh</span>
+                <span class="chip" data-abbr="csm">csm</span>
+                <span class="chip" data-abbr="dmy">dmy</span>
+                <span class="chip" data-abbr="gyj">gyj</span>
+                <span class="chip" data-abbr="cx">cx</span>
+            </div>
+        </div>
+
+        <!-- ===== 结果区域 ===== -->
+        <div class="result-section" id="resultSection">
+            <div class="result-placeholder" id="resultPlaceholder">
+                ✨ 输入缩写，点击查询
+            </div>
+            <div class="result-item" id="resultItem" style="display: none;">
+                <span class="result-icon" id="resultIcon">✅</span>
+                <div class="result-text">
+                    <div class="query-name">
+                        对 <span class="abbr" id="resultAbbr">csm</span> 是不是 gay，
+                        查询器做出的回答是：
+                    </div>
+                    <div class="query-answer" id="resultAnswer">YES</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 底部 ===== -->
+        <div class="footer">
+            <div class="stats">
+                <div class="count">
+                    📋 当前共收录 <span id="totalCount">0</span> 人
+                </div>
+                <div class="hint">点击上方缩写快速查询</div>
+            </div>
+            <div class="list-grid" id="listGrid">
+                <!-- 由 JS 动态渲染 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  数据 ——— 与原始 Python 字典完全一致
+        // ============================================================
+        const gayOr = {
+            ty: 'yes',
+            js: 'yes',
+            zzh: 'yes',
+            csm: 'no',
+            dmy: 'yes',
+            gyj: 'yes',
+            cx: 'no',
+        };
+
+        // 别名映射（显示用）
+        const nameMap = {
+            ty: 'ty',
+            js: 'js',
+            zzh: 'zzh',
+            csm: 'csm',
+            dmy: 'dmy',
+            gyj: 'gyj',
+            cx: 'cx',
+        };
+
+        // ============================================================
+        //  DOM 引用
+        // ============================================================
+        const inputEl = document.getElementById('searchInput');
+        const btnEl = document.getElementById('searchBtn');
+        const resultSection = document.getElementById('resultSection');
+        const placeholderEl = document.getElementById('resultPlaceholder');
+        const resultItem = document.getElementById('resultItem');
+        const resultIcon = document.getElementById('resultIcon');
+        const resultAbbr = document.getElementById('resultAbbr');
+        const resultAnswer = document.getElementById('resultAnswer');
+        const totalCount = document.getElementById('totalCount');
+        const listGrid = document.getElementById('listGrid');
+
+        const chips = document.querySelectorAll('.chip');
+
+        // ============================================================
+        //  核心逻辑
+        // ============================================================
+        function query(abbr) {
+            const key = abbr.trim().toLowerCase();
+            if (!key) {
+                showPlaceholder('📝 请输入人名缩写');
+                return;
+            }
+
+            const answer = gayOr[key];
+
+            if (answer === undefined) {
+                // 未收录
+                showResult(
+                    '❓',
+                    key,
+                    'gay查询器并没有查到这个人呢 😅',
+                    'unknown',
+                    `你是否输入错误？若非则查询器未记载该人物。当前共收录 ${Object.keys(gayOr).length} 人`
+                );
+                return;
+            }
+
+            // 已收录
+            const isYes = answer === 'yes';
+            showResult(
+                isYes ? '🌈' : '🚫',
+                key,
+                isYes ? '是 gay ✅' : '不是 gay ❌',
+                isYes ? 'yes' : 'no',
+                isYes ? '🌈 恭喜你，查询结果 YES！' : '❌ 查询结果 NO'
+            );
+        }
+
+        function showResult(icon, abbr, answerText, statusClass, extra) {
+            placeholderEl.style.display = 'none';
+            resultItem.style.display = 'flex';
+
+            resultIcon.textContent = icon;
+            resultAbbr.textContent = abbr;
+            resultAnswer.textContent = answerText;
+            resultAnswer.className = 'query-answer ' + statusClass;
+
+            // 把 extra 作为小字显示（如果有）
+            // 这里用 title 属性展示额外信息，或者直接追加到结果中
+            // 我们可以在结果下面加一行小字，但为了简洁，用 title 或直接显示在 answer 里
+            // 但为了更清晰，我们可以在结果下方附加一行
+            // 检查是否已有 extra-line
+            let extraLine = resultSection.querySelector('.extra-line');
+            if (!extraLine) {
+                extraLine = document.createElement('div');
+                extraLine.className = 'extra-line';
+                extraLine.style.cssText =
+                    'font-size:13px;color:#8f7a9e;margin-top:8px;font-weight:500;border-top:1px solid rgba(168,85,247,0.12);padding-top:8px;';
+                resultSection.appendChild(extraLine);
+            }
+            extraLine.textContent = extra || '';
+        }
+
+        function showPlaceholder(msg) {
+            placeholderEl.style.display = 'block';
+            resultItem.style.display = 'none';
+            placeholderEl.textContent = msg || '✨ 输入缩写，点击查询';
+            // 移除 extra-line
+            const extraLine = resultSection.querySelector('.extra-line');
+            if (extraLine) extraLine.remove();
+        }
+
+        // ============================================================
+        //  渲染收录名单
+        // ============================================================
+        function renderList() {
+            const keys = Object.keys(gayOr);
+            totalCount.textContent = keys.length;
+
+            listGrid.innerHTML = '';
+            keys.forEach((key) => {
+                const val = gayOr[key];
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.innerHTML = `
+                        <span class="abbr">${key}</span>
+                        <span class="status ${val}">${val === 'yes' ? '✅' : '❌'}</span>
+                    `;
+                // 点击列表项快速查询
+                div.addEventListener('click', () => {
+                    inputEl.value = key;
+                    query(key);
+                });
+                div.title = `点击查询 "${key}"`;
+                listGrid.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        //  事件绑定
+        // ============================================================
+
+        // 按钮点击
+        btnEl.addEventListener('click', () => {
+            query(inputEl.value);
+        });
+
+        // 回车
+        inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                query(inputEl.value);
+            }
+        });
+
+        // 快捷 chip
+        chips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+                const abbr = chip.dataset.abbr;
+                inputEl.value = abbr;
+                query(abbr);
+            });
+        });
+
+        // 输入时如果为空，恢复占位
+        inputEl.addEventListener('input', () => {
+            if (!inputEl.value.trim()) {
+                showPlaceholder('✨ 输入缩写，点击查询');
+            }
+        });
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+        renderList();
+        showPlaceholder('✨ 输入缩写，点击查询');
+
+        // 如果 URL 有 ?q=xxx 参数，自动查询（方便分享）
+        const urlParams = new URLSearchParams(window.location.search);
+        const q = urlParams.get('q');
+        if (q) {
+            inputEl.value = q;
+            query(q);
+        }
+
+        console.log('🌈 Gay 查询器已启动！');
+        console.log('📋 收录名单：', Object.keys(gayOr).join(', '));
+        console.log('📊 共 ' + Object.keys(gayOr).length + ' 人');
+    </script>
+
+</body>
+</html>
